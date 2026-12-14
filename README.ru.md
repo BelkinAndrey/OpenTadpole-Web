@@ -4,6 +4,8 @@
 
 # OpenTadpole · Fluid Lab
 
+**[Запустить симуляцию](https://belkinandrey.github.io/OpenTadpole-Web/)** · [Открыть редактор коннектома](https://belkinandrey.github.io/OpenTadpole-Web/connectome.html)
+
 **Как головастик находит пищу, если знает только то, что чувствует его тело?** В OpenTadpole можно собрать спайковую нейросеть, проследить, как её импульсы изгибают хвост, и увидеть, как течение меняет сигналы рецепторов.
 
 Это веб-версия [OPENTadpole](https://github.com/BelkinAndrey/OPENTadpole). Аквариум и редактор коннектома работают на одном сервере Node.js.

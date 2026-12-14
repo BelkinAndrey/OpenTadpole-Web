@@ -42,7 +42,8 @@ export function persist(project) {
 }
 
 async function request(action, data = {}) {
-  if (worker) return staticRequest(action, data)
+  // Static builds keep saved networks in the browser, including on first load.
+  if (import.meta.env.VITE_STATIC === 'true' || worker) return staticRequest(action, data)
   const response = await fetch('./api/lab', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id, action, data }) })
   if (action === 'join' && [404, 405, 501].includes(response.status)) return staticRequest(action, data)

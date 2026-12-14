@@ -4,6 +4,8 @@
 
 # OpenTadpole · Fluid Lab
 
+**[Run the simulation](https://belkinandrey.github.io/OpenTadpole-Web/)** · [Open the connectome editor](https://belkinandrey.github.io/OpenTadpole-Web/connectome.html)
+
 **How does a tadpole find food using only the signals from its body?** OpenTadpole lets you wire a circuit, watch it bend a flexible tail and see how the resulting current changes the signals that reach the animal.
 
 This is the web edition of [OPENTadpole](https://github.com/BelkinAndrey/OPENTadpole). The interface is in Russian. The [English guide](docs/guide.md) includes the names you’ll see on screen.
