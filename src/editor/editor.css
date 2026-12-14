@@ -1,0 +1,138 @@
+.editor-app { height:100dvh; display:flex; flex-direction:column; font-size:12px; color:#d5dfe6; --muted:#93a5b1 }
+.editor-app .top-inner, .editor-workspace { width:min(calc(100% - 5vw),1640px); margin:auto }
+.editor-workspace { flex:1; min-height:0; display:flex; flex-direction:column; padding-bottom:18px }
+.editor-heading, .editor-heading h1, .editor-status, .transport, .document-actions, .graph-bar, .graph-tools,
+.graph-options, .graph-camera, .editor-app .row, .button-row, .activity-chart > div, .graph-info {
+ display:flex; align-items:center; gap:7px
+}
+.editor-heading { min-height:65px; gap:18px }
+.editor-heading h1 { font-size:19px; font-weight:620; letter-spacing:-.6px; margin:0 }
+.editor-heading h1 svg { color:var(--mint) }
+.counts, .editor-status, .graph-info, .editor-app .help, .editor-app .empty { color:var(--muted); font-size:11px }
+.counts, .editor-app output, .editor-app .mono, .live-values { font-family:var(--mono) }
+.editor-status { margin-left:auto }
+.editor-status i, .graph-legend i, .editor-side .dot { width:7px; height:7px; border-radius:50%; background:var(--mint); display:inline-block; flex-shrink:0 }
+.editor-status i.paused { background:#eac07e }
+.transport, .document-actions { margin-left:auto }
+.transport output { font-size:12px; min-width:70px; white-space:nowrap; text-align:right; margin-right:6px }
+.editor-app select, .editor-app input, .editor-app textarea { background:#0f151c; color:#dae5ed; border:1px solid #35424c; border-radius:5px; padding:7px 8px; min-width:0; font-size:12px }
+.editor-app button { min-height:32px; border-radius:6px; font-size:11px; font-weight:540; padding:6px 9px; display:inline-flex; justify-content:center; align-items:center; gap:6px }
+.editor-app [hidden] { display:none }
+.editor-app button:not(.primary) { background:#19222b; border:1px solid #303b44; color:#becbd5 }
+.editor-app button:not(.primary):hover { background:#24323d; color:#f0fffa }
+.editor-app button.active:not(.primary) { background:#1e3c35; border-color:#417b6b; color:#85ebcd }
+.editor-app button.danger { color:#f79c9e }
+.editor-app button svg:only-child { flex-shrink:0 }
+.editor-panels { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) clamp(315px,24vw,365px); gap:16px }
+.editor-panels.no-inspector { grid-template-columns:minmax(0,1fr) }
+.graph-panel { min-height:0; display:flex; flex-direction:column }
+.graph-bar { justify-content:space-between; padding:8px 11px; border-bottom:1px solid var(--line); gap:5px }
+.graph-tools,.graph-options { gap:3px }
+.graph-panel button:not(.active) { background:transparent; border-color:transparent }
+.graph-stage { flex:1; position:relative; background:#0b131b; overflow:hidden; min-height:0 }
+.graph-stage canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; outline:none }
+.graph-camera, .graph-stage button.label-switch { position:absolute; bottom:12px; background:#111b23ec; border:1px solid #303d47; border-radius:7px }
+.graph-camera { right:12px; gap:0 }
+.graph-stage .label-switch { left:12px; gap:8px; min-height:34px }
+.label-switch span { display:flex; align-items:center; width:24px; height:14px; padding:2px; border-radius:10px; background:#455361 }
+.label-switch span::before { content:''; width:10px; height:10px; border-radius:50%; background:#d5dfe6; transition:transform .15s }
+.label-switch[aria-checked=true] span { background:var(--mint) }
+.label-switch[aria-checked=true] span::before { background:#10231f; transform:translateX(10px) }
+.graph-camera .zoom-value { width:48px; font:10px var(--mono) }
+.graph-legend { position:absolute; top:16px; left:18px; color:#a0aeb9; pointer-events:none; font-size:11px; display:grid; gap:9px }
+.graph-legend span { display:flex; align-items:center; gap:8px }
+#sampling { color:#edce90; position:absolute; top:16px; right:16px; font-size:11px }
+.graph-info { min-height:35px; border-top:1px solid var(--line); padding:7px 15px; justify-content:space-between; background:#111921; font-size:11px }
+.graph-info span:last-child { white-space:nowrap; font:10px var(--mono) }
+.activity-chart { border-top:1px solid var(--line); padding:7px 14px 10px }
+.activity-chart select { padding:3px 6px; font-size:11px; margin-left:6px; max-width:42% }
+.activity-chart output { color:var(--mint); margin-left:auto }
+.activity-chart .plot { margin-top:5px; height:50px; color:var(--muted); font:10px/26px var(--mono) }
+.plot span { width:44px; flex-shrink:0 }
+.plot svg { width:100%; height:100% }
+.editor-side { overflow:auto; min-height:0; scrollbar-color:#42505b transparent; scrollbar-width:thin; scroll-padding-top:55px }
+.side-tabs { position:sticky; top:0; background:#151b21; border-bottom:1px solid var(--line); padding:8px; display:flex; gap:4px; z-index:1 }
+.side-tabs button { flex:1 }
+.editor-side .section { padding:17px; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+.editor-side .section:last-child { border-bottom:0 }
+.editor-side .help, .editor-side .empty { font-size:12px; line-height:1.6; margin:9px 0 }
+.editor-side h3 { margin-bottom:11px; font-size:11px; letter-spacing:1.2px }
+.editor-side .row { justify-content:space-between }
+.editor-side .row h3 { margin:0 }
+.editor-side .pill { font:10px var(--mono); background:#20352f; color:var(--mint); padding:4px 7px; border-radius:4px }
+.editor-side .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; align-items:end }
+.editor-side .full { grid-column:1/-1 }
+.editor-side .wide, .editor-side input, .editor-side select, .editor-side textarea { width:100% }
+.editor-side .wide, .button-row { margin-top:9px }
+.button-row button { flex:1 }
+.editor-side label { font-size:11px; color:#b6c4cd; display:grid; gap:6px; min-width:0 }
+.editor-side .list { margin-top:9px; display:grid; gap:5px }
+.editor-side .list button { justify-content:flex-start; text-align:left }
+.editor-side .list small { margin-left:auto; color:#8fa4b2; font:10px var(--mono) }
+.editor-side .mono { font-size:11px; color:#96a7b5 }
+.editor-side .live-values { padding:10px; background:#102525; border-radius:5px; color:#89e0cc; margin-bottom:14px; font-size:11px }
+#channel-live:not(:empty) { color:var(--mint); margin-bottom:8px }
+.frame-palette { display:flex; gap:4px; margin-top:6px }
+.frame-palette .frame-swatch { flex:1; min-height:21px }
+.frame-palette .frame-swatch[aria-pressed=true] { outline:2px solid #d6f7ec }
+#toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#25463d; border:1px solid #508d7a; color:#cbffef; border-radius:8px; padding:11px 16px; opacity:0; pointer-events:none; z-index:10; transition:opacity .15s }
+#toast.show { opacity:1 }
+.editor-app.full-canvas .editor-heading, .editor-app.full-canvas header { display:none }
+.full-canvas .editor-workspace { padding:0; width:100% }
+@media(max-width:1050px){
+  .editor-status, .document-actions span { display:none }
+  .editor-panels { gap:9px }
+  .graph-bar button { padding:5px 7px }
+  .graph-legend { font-size:10px; gap:6px; left:9px }
+}
+@media(max-width:850px) {
+  .counts { display:none }
+  .graph-tools, .graph-options { gap:0 }
+  .graph-bar { padding:5px }
+  .graph-bar button { padding:5px }
+}
+@media(max-width:760px) {
+  .editor-app .top-inner { height:auto; padding-block:8px }
+  .editor-heading { min-height:49px; gap:4px }
+  .editor-heading h1 { font-size:16px }
+  .editor-panels { grid-template-columns:1fr; grid-template-rows:minmax(0, 62fr) minmax(0,38fr) }
+  .editor-panels.no-inspector { grid-template-rows:1fr }
+  .activity-chart .plot { height:28px; line-height:14px }
+  .graph-info span:last-child, .graph-legend { display:none }
+  .editor-workspace { padding-bottom:8px }
+  .graph-camera { bottom:4px; right:4px; flex-direction:column }
+  .graph-camera .zoom-value { width:41px }
+  .graph-stage button.label-switch { left:4px; bottom:4px; font-size:10px; min-height:27px; padding:3px 6px }
+  .graph-camera button { min-height:26px; padding:3px }
+  .graph-info { font-size:10px; min-height:26px; padding:5px 8px }
+}
+@media(max-width:610px){
+  .transport { width:100%; justify-content:flex-end; gap:5px }
+  .editor-app .page-link { margin-left:auto }
+  .editor-app .page-link span { display:inline }
+  .editor-app .top-inner { gap:5px }
+  .document-actions { gap:3px }
+  .document-actions button { padding:4px 6px; min-height:28px }
+  .graph-bar svg { width:14px }
+  .graph-tools, .graph-options { min-width:0; flex-wrap:wrap }
+  .graph-bar { padding:3px }
+  .graph-bar button { min-height:28px; padding:4px }
+  .activity-chart { padding:2px 6px }
+  .activity-chart > div { gap:4px; font-size:10px }
+  .activity-chart select { margin:0; max-width:32% }
+}
+@media(max-width:370px) {
+  .transport .primary { min-width:34px }
+  .transport .primary span { display:none }
+  .editor-heading h1 svg, .activity-chart > div:first-child > svg { display:none }
+  .document-actions button { padding:4px }
+  .transport output { min-width:0; margin:0 }
+  .graph-bar button { padding:3px }
+}
+@media(max-width:610px) {
+  .editor-app .document-actions button.example-button { padding:4px 6px }
+}
+@media(max-width:370px) {
+  .editor-app .document-actions button.example-button { padding:4px }
+  .document-actions { gap:1px }
+}
