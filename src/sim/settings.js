@@ -2,12 +2,18 @@ import { modes, shaderScales } from './fields.js'
 import { maxDiffusion } from './scents.js'
 import { habitatDefaults } from './habitat.js'
 
+// Only these parameters change when applying the survival preset to a saved tank.
+export const survivalSettings = {
+  hungerRate: 1.5, fatigueRate: .4, recoveryRate: 2,
+  threatCount: 4, threatSpeed: 3.5, respawnTime: 20,
+}
+
 // Initial scene settings are independent of the reference stroke used to calculate effort.
 export const defaults = {
   ...habitatDefaults,
   width: 200, height: 100, viscosity: .02, strength: 100, radius: 9.2, tempo: 1,
   manual: false, amplitude: 80, frequency: 2.9, balance: -10,
-  hungerRate: .1, fatigueRate: .1, recoveryRate: 1, respawnTime: 60,
+  ...survivalSettings,
   display: 'scent', shaderScale: 3, diffusion: 10, scentStrength: 300, receptorContrast: 10,
   grid: false, lines: true, mesh: false, trail: false, panelHidden: false,
 }

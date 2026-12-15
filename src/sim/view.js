@@ -125,7 +125,7 @@ export class TankView {
         for(const p of this.trail) ctx.lineTo(p.x,p.y)
         ctx.setLineDash([2/s,4/s]);ctx.lineWidth=1/s;ctx.strokeStyle='#dfc18d80';ctx.stroke();ctx.setLineDash([])
       }
-      drawTadpole(ctx,f.mesh,s,showMesh)
+      drawTadpole(ctx,f.mesh,s,showMesh,f.look)
     }
     // Keep markers legible over both the body and the concentration field.
     for (const point of f.sources) {

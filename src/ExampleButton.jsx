@@ -1,3 +1,4 @@
+import { t, errorText } from './i18n.js'
 import React, { useState } from 'react'
 import { Fish, Undo2 } from 'lucide-react'
 import { command, observe } from './client.js'
@@ -30,13 +31,13 @@ export default function ExampleButton({ active, compact = false }) {
       setError(e.name === 'QuotaExceededError' ? 'Не хватает места для копии сети в браузере.' : e.message)
     } finally { setBusy(false) }
   }
-  const title = active ? 'Вернуть предыдущую сеть' : 'Открыть пример «Поиск пищи» и включить управление сетью'
+  const title = active ? t('Вернуть предыдущую сеть') : t('Открыть пример «Поиск пищи» и включить управление сетью')
   const Icon = active ? Undo2 : Fish
   return <>
     <button className="example-button" type="button" disabled={busy || active === undefined}
       aria-label={title} title={title} onClick={switchNetwork}>
-      <Icon size={16} /><span>{active ? 'Моя сеть' : compact ? 'Пример' : 'Пример · Поиск пищи'}</span>
+      <Icon size={16} /><span>{active ? t('Моя сеть') : compact ? t('Пример') : t('Пример · Поиск пищи')}</span>
     </button>
-    {error && <button className="example-error" onClick={()=>setError('')} role="alert">{error} ×</button>}
+    {error && <button className="example-error" onClick={()=>setError('')} role="alert">{errorText(error)} ×</button>}
   </>
 }

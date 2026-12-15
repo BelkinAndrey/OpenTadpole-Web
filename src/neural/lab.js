@@ -14,7 +14,8 @@ function circuit(net) {
 }
 
 export class Lab {
-  constructor(settings, topology = createTopology()) {
+  constructor(settings, topology = createTopology(), random) {
+    this.random = random
     this.settings = readSettings(settings || {})
     this.project = { revision: 1, topology: validateTopology(upgradeTopology(topology)), bindings }
     this.paused = false
@@ -24,7 +25,7 @@ export class Lab {
   }
 
   reset() {
-    this.fluid = new Fluid(this.settings.width, this.settings.height, this.settings)
+    this.fluid = new Fluid(this.settings.width, this.settings.height, this.settings, this.random)
     this.controller = new Controller(this.project.topology)
     this.time = 0
     this.balance = 0
@@ -123,7 +124,8 @@ export class Lab {
     // neural inputs, so the client can reuse its last water and scent fields.
     if (impulses.length || edits.some(e => e.kind !== 'finger' && e.kind !== 'fingerUp')) this.frameId++
     const stamp = this.session + '/' + this.frameId
-    const meta = { ...this.info(), stamp, levels: this.controller.drive().levels }
+    // Skin changes are independent of the cached water field, even on pause.
+    const meta = { ...this.info(), stamp, levels: this.controller.drive().levels, look: this.project.topology.look }
     if (stamp === after) return { meta }
     const { x, y, vx, vy, mesh } = f.swimmer
     Object.assign(meta, { sources: f.scents.sources, vitals: f.habitat.vitals,

@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import React, { useEffect, useImperativeHandle, useRef } from 'react'
 import { clamp } from './sim/fluid.js'
 import { hitStation } from './sim/tadpole.js'
@@ -37,6 +38,7 @@ export default function Aquarium({ api, width, height, revision, options, report
         if (disposed) return
         onControl(frame)
         onError('')
+        f.look = frame.look
         if (!frame.buffer || frame.settings.width !== width || frame.settings.height !== height) return
         stamp = frame.stamp
         frame.field = new Float32Array(frame.buffer, frame.offset, f.nx * f.ny * 4)
@@ -241,5 +243,5 @@ export default function Aquarium({ api, width, height, revision, options, report
       window.removeEventListener('keydown', key); window.removeEventListener('keyup', key); window.removeEventListener('blur', blur)
     }
   }, [width, height, revision, onZoom, report, onControl, onError])
-  return <><div className="water-layer" ref={waterHost} aria-hidden="true" /><canvas ref={element} className={'tank ' + options.mode} aria-label="Интерактивный аквариум с плавающим головастиком" /></>
+  return <><div className="water-layer" ref={waterHost} aria-hidden="true" /><canvas ref={element} className={'tank ' + options.mode} aria-label={t('Интерактивный аквариум с плавающим головастиком')} /></>
 }

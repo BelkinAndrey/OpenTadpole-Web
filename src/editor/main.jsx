@@ -1,6 +1,8 @@
+import { t, displayName, errorText, networkCounts } from '../i18n.js'
+import LanguageSwitch, { useLanguage } from '../LanguageSwitch.jsx'
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Waves, MousePointer2, Hand, CirclePlus, MoveUpRight, CircleDot, Waypoints,
+import { Dna, Waves, MousePointer2, Hand, CirclePlus, MoveUpRight, CircleDot, Waypoints,
   BoxSelect, Square, Undo2, Download, Upload, Network, Plus, Minus, Maximize, Expand,
   PanelRight, ChartLine, Pause, Play, RotateCcw, StepForward, LayoutGrid, FilePlus2, Workflow } from 'lucide-react'
 import { command, observe } from '../client.js'
@@ -16,7 +18,6 @@ import './editor.css'
 
 window.name = 'tadpole-connectome'
 const icons = [MousePointer2, Hand, CirclePlus, MoveUpRight, CircleDot, Waypoints, BoxSelect, Square]
-const tools = EditorView.prototype.toolbar()
 const labelKey = 'opentadpole.connectome.showLabels'
 
 function Button({ label, icon: Icon, children, ...props }) {
@@ -36,16 +37,16 @@ function Chart({ state, groups }) {
       [h.t.toFixed(2),h.spikes,...ids.map(id => h.rates[id])].join(','))].join('\n'), 'text/csv')
   }
   return <section className="activity-chart">
-    <div><ChartLine size={15} />Активность
-      <select aria-label="Группа графика" value={key} onChange={e => select(e.target.value)}>
-        <option value="all">Вся сеть</option>
-        {groups.map(g => <option key={g.id} value={g.id}>{g.label}</option>)}
+    <div><ChartLine size={15} />{t('Активность')}
+      <select aria-label={t('Группа графика')} value={key} onChange={e => select(e.target.value)}>
+        <option value="all">{t('Вся сеть')}</option>
+        {groups.map(g => <option key={g.id} value={g.id}>{displayName(g.label)}</option>)}
       </select>
-      <output>{(rates.at(-1) ?? 0).toFixed(1)} Гц</output>
-      <button onClick={exportCSV} title="Частота спайков за 30 секунд">CSV ↓</button>
+      <output>{(rates.at(-1) ?? 0).toFixed(1)} {t('Гц')}</output>
+      <button onClick={exportCSV} title={t('Частота спайков за 30 секунд')}>CSV ↓</button>
     </div>
-    <div className="plot"><span>{max} Гц<br/>0</span>
-      <svg viewBox="0 0 1000 52" preserveAspectRatio="none" aria-label="Средняя частота спайков за 30 секунд">
+    <div className="plot"><span>{max} {t('Гц')}<br/>0</span>
+      <svg viewBox="0 0 1000 52" preserveAspectRatio="none" aria-label={t('Средняя частота спайков за 30 секунд')}>
         <path d="M0 2H1000M0 26H1000M0 50H1000" stroke="#283742" vectorEffect="non-scaling-stroke" />
         <polyline points={points.join(' ')} fill="none" stroke="#63d6bf" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       </svg>
@@ -54,6 +55,8 @@ function Chart({ state, groups }) {
 }
 
 function App() {
+  const locale = useLanguage('Коннектом')
+  const tools = EditorView.prototype.toolbar()
   const canvas = useRef(), inspector = useRef(), file = useRef(), editor = useRef()
   const [state, setState] = useState(), [net, setNet] = useState(), [error, setError] = useState('')
   const [wide, setWide] = useState(false), [chart, setChart] = useState(() => innerHeight > 740), [full, setFull] = useState(false)
@@ -61,6 +64,7 @@ function App() {
   const [showLabels, setShowLabels] = useState(() => {
     try { return localStorage.getItem(labelKey) !== 'false' } catch { return true }
   })
+  useEffect(() => { editor.current?.refreshLanguage() }, [locale])
   function toggleLabels() {
     const visible = !showLabels
     editor.current.showLabels = visible
@@ -70,7 +74,7 @@ function App() {
   useEffect(() => {
     const api = new Connection()
     let animation, timer, view, stopped = false
-    const warn = () => toast('Память браузера недоступна. Экспортируйте схему в JSON.')
+    const warn = () => toast(t('Память браузера недоступна. Экспортируйте схему в JSON.'))
     const key = e => { if (e.key === 'Escape') setFull(false) }
     window.addEventListener('keydown', key)
     window.addEventListener('storageError', warn)
@@ -79,12 +83,12 @@ function App() {
         const data = await observe('state')
         if (stopped) return
         if (data.revision > api.project.revision) {
-          const previous = api.project.topology.example
+          // A different tab can replace the whole circuit, including with another
+          // unnamed genome. Discard selections and undo entries for the old graph.
           await api.refresh()
-          if (previous !== api.project.topology.example) {
-            editor.current.resetDocument()
-            editor.current.fit('head')
-          }
+          if (stopped) return
+          editor.current.resetDocument()
+          editor.current.fit('head')
         }
         api.state = data
         editor.current.updateActivity()
@@ -153,29 +157,31 @@ function App() {
   return <div className={'editor-app' + (full ? ' full-canvas' : '')}>
     <header className="topbar"><div className="top-inner">
       <div className="identity"><img src="./tadpole.svg" alt="" /><span>Open<span className="brand-bold">Tadpole</span></span></div>
-      <a className="page-link" href="./" target="tadpole-simulation" title="Открыть симуляцию" aria-label="Симуляция"><Waves size={16} /><span>Симуляция</span></a>
-      <div className="editor-status"><i className={paused ? 'paused' : ''} />{state?.settings.manual ? 'Ручное управление' : state?.example ? 'Пример · Поиск пищи' : 'Нервная система'}</div>
+      <a className="page-link" href="./" target="tadpole-simulation" title={t('Открыть симуляцию')} aria-label={t('Симуляция')}><Waves size={16} /><span>{t('Симуляция')}</span></a>
+      <a className="page-link" href="./genetics.html" target="tadpole-genetics" title={t('Открыть генетику')} aria-label={t('Генетика')}><Dna size={16} /><span>{t('Генетика')}</span></a>
+      <LanguageSwitch/>
+      <div className="editor-status"><i className={paused ? 'paused' : ''} />{state?.settings.manual ? t('Ручное управление') : state?.example ? t('Пример · Поиск пищи') : t('Нервная система')}</div>
       <div className="transport">
-        <output>{(state?.t || 0).toFixed(2)} с</output>
+        <output>{(state?.t || 0).toFixed(2)} {t('с')}</output>
         <TempoSelect value={tempo} change={tempo => send('settings', { tempo })} />
-        <Button label="Сбросить" icon={RotateCcw} onClick={()=>send('reset')} />
-        <Button label="Один такт 10 мс" icon={StepForward} onClick={()=>send('step')} />
-        <Button className="primary" label={paused?'Продолжить':'Пауза'} icon={paused?Play:Pause}
-          onClick={()=>send('pause',{paused:!paused})}><span>{paused?'Продолжить':'Пауза'}</span></Button>
+        <Button label={t('Сбросить')} icon={RotateCcw} onClick={()=>send('reset')} />
+        <Button label={t('Один такт 10 мс')} icon={StepForward} onClick={()=>send('step')} />
+        <Button className="primary" label={paused?t('Продолжить'):t('Пауза')} icon={paused?Play:Pause}
+          onClick={()=>send('pause',{paused:!paused})}><span>{paused?t('Продолжить'):t('Пауза')}</span></Button>
       </div>
     </div></header>
     <div className="editor-workspace">
       <div className="editor-heading">
-        <h1><Network size={20}/>Коннектом</h1>
-        <span className="counts">{net?.neurons.length ?? 0} нейр. · {net?.synapses.length ?? 0} связ. · {net?.ganglia.length ?? 0} гангл.</span>
+        <h1><Network size={20}/>{t('Коннектом')}</h1>
+        <span className="counts">{networkCounts(net)}</span>
         <div className="document-actions">
           <ExampleButton active={state?.example} compact />
-          <Button icon={FilePlus2} label="Только закреплённые нейроны" onClick={()=>handle(replace(createTopology(false), 'head'))}><span>Новая сеть</span></Button>
-          <Button icon={Workflow} label="Вернуть стартовую сеть" onClick={()=>handle(replace(createTopology(), 'head'))}><span>Стартовая</span></Button>
-          <Button icon={LayoutGrid} label="Разложить граф" onClick={()=>handle(edit.arrange())} />
-          <Button icon={Undo2} label="Отменить изменение сети" onClick={()=>edit.restore()} />
-          <Button icon={Upload} label="Импорт JSON" onClick={()=>file.current.click()}><span>Импорт</span></Button>
-          <Button icon={Download} label="Экспорт JSON" onClick={()=>download('connectome.json',JSON.stringify(net,null,2))}><span>Экспорт</span></Button>
+          <Button icon={FilePlus2} label={t('Только закреплённые нейроны')} onClick={()=>handle(replace(createTopology(false), 'head'))}><span>{t('Новая сеть')}</span></Button>
+          <Button icon={Workflow} label={t('Вернуть стартовую сеть')} onClick={()=>handle(replace(createTopology(), 'head'))}><span>{t('Стартовая')}</span></Button>
+          <Button icon={LayoutGrid} label={t('Разложить граф')} onClick={()=>handle(edit.arrange())} />
+          <Button icon={Undo2} label={t('Отменить изменение сети')} onClick={()=>edit.restore()} />
+          <Button icon={Upload} label={t('Импорт JSON')} onClick={()=>file.current.click()}><span>{t('Импорт')}</span></Button>
+          <Button icon={Download} label={t('Экспорт JSON')} onClick={()=>download('connectome.json',JSON.stringify(net,null,2))}><span>{t('Экспорт')}</span></Button>
           <input ref={file} type="file" accept=".json,application/json" hidden onChange={importFile} />
         </div>
       </div>
@@ -186,34 +192,34 @@ function App() {
               <Button key={tool} data-tool={tool} icon={icons[i]} label={label}
                 onClick={()=>{ if (!full) setWide(false); edit.setTool(tool) }} />)}</div>
             <div className="graph-options">
-              <Button label={chart?'Скрыть график':'Показать график'} icon={ChartLine} onClick={()=>setChart(!chart)} />
-              <Button label={hideSide?'Показать инспектор':'Скрыть инспектор'} icon={PanelRight} onClick={()=>{setFull(false);setWide(!hideSide)}} />
-              <Button label="Полноэкранный режим" icon={Expand} onClick={()=>setFull(!full)} />
+              <Button label={chart?t('Скрыть график'):t('Показать график')} icon={ChartLine} onClick={()=>setChart(!chart)} />
+              <Button label={hideSide?t('Показать инспектор'):t('Скрыть инспектор')} icon={PanelRight} onClick={()=>{setFull(false);setWide(!hideSide)}} />
+              <Button label={t('Полноэкранный режим')} icon={Expand} onClick={()=>setFull(!full)} />
             </div>
           </div>
           <div className="graph-stage">
-            <canvas id="scene" ref={canvas} tabIndex={0} aria-label="Схема коннектома головастика" onContextMenu={e=>e.preventDefault()} />
+            <canvas id="scene" ref={canvas} tabIndex={0} aria-label={t('Схема коннектома головастика')} onContextMenu={e=>e.preventDefault()} />
             <div className="graph-legend">
-              {['Контакт','Пища','Угроза','Состояние','Изгиб','Мышцы','Интернейроны'].map((name,i)=>
+              {[t('Контакт'),t('Пища'),t('Угроза'),t('Состояние'),t('Изгиб'),t('Мышцы'),t('Интернейроны')].map((name,i)=>
                 <span key={name}><i style={{background:['#84bcca','#6ddd91','#ff7780','#f09bc7','#b09ff5','#e3ba7e','#c5d995'][i]}}/>{name}</span>)}
             </div>
             <span id="sampling"/>
             <button type="button" className="label-switch" role="switch" aria-checked={showLabels}
-              aria-label="Подписи нейронов" title="Подписи нейронов" onClick={toggleLabels} disabled={!edit}>
-              <span aria-hidden="true" />Подписи
+              aria-label={t('Подписи нейронов')} title={t('Подписи нейронов')} onClick={toggleLabels} disabled={!edit}>
+              <span aria-hidden="true" />{t('Подписи')}
             </button>
             <div className="graph-camera">
-              <Button label="Уменьшить" icon={Minus} onClick={()=>edit.view.scale(.8)} />
-              <button className="zoom-value" title="Масштаб 100%" onClick={()=>edit.view.scale(1 / edit.view.zoom)}>{zoom}%</button>
-              <Button label="Увеличить" icon={Plus} onClick={()=>edit.view.scale(1.25)} />
-              <Button label="Вписать всё" icon={Maximize} onClick={()=>edit.fit()} />
+              <Button label={t('Уменьшить')} icon={Minus} onClick={()=>edit.view.scale(.8)} />
+              <button className="zoom-value" title={t('Масштаб 100%')} onClick={()=>edit.view.scale(1 / edit.view.zoom)}>{zoom}%</button>
+              <Button label={t('Увеличить')} icon={Plus} onClick={()=>edit.view.scale(1.25)} />
+              <Button label={t('Вписать всё')} icon={Maximize} onClick={()=>edit.fit()} />
             </div>
-            {error && <div className="lab-error" role="alert">{error}</div>}
+            {error && <div className="lab-error" role="alert">{errorText(error)}</div>}
           </div>
-          <div className="graph-info"><span id="stage-hint"/><span>Такт {state?.tick || 0} · 10 мс</span></div>
+          <div className="graph-info"><span id="stage-hint"/><span>{t('Такт')} {state?.tick || 0} {t('· 10 мс')}</span></div>
           {chart && !full && <Chart state={state} groups={net?.ganglia ?? []}/>}
         </section>
-        <aside className="panel editor-side" hidden={hideSide} ref={inspector} aria-label="Инспектор сети"/>
+        <aside className="panel editor-side" hidden={hideSide} ref={inspector} aria-label={t('Инспектор сети')}/>
       </div>
     </div>
     <div id="toast" role="status"/>

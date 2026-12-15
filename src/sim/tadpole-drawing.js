@@ -1,3 +1,4 @@
+import { randomStream } from '../neural/network.js'
 import { bodyLength, skinPoint, triangles } from './tadpole.js'
 
 // Smooth the polygon through its actual skin vertices. The inner outline
@@ -172,8 +173,57 @@ function drawTail(ctx, mesh, contour) {
   }
 }
 
-export function drawTadpole(ctx, mesh, scale, showMesh) {
-  const contour = outline(mesh)
+// Both the portrait and the live mesh use the same pigment coordinates.
+function drawPigmented(c, mesh, edge, {hue,accent,pattern}) {
+  const random=randomStream(pattern)
+  const pigment=(h,l,a=1)=>'hsla('+h+',65%,'+l+'%,'+a+')'
+  function spot(p,r,color) {
+    c.fillStyle=color;c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);c.fill()
+  }
+  const muscle=outline(mesh,true)
+  const head=skinPoint(mesh,.16)
+  const tip=skinPoint(mesh,1)
+  const gradient=c.createLinearGradient(mesh[0],mesh[1],tip.x,tip.y)
+  gradient.addColorStop(0,pigment(hue,64))
+  gradient.addColorStop(.31,pigment(hue,36))
+  gradient.addColorStop(.5,pigment(accent,53))
+  gradient.addColorStop(1,pigment(accent,76,.6))
+  c.fillStyle=pigment(accent,65,.32)
+  c.fill(edge)
+  c.strokeStyle=pigment(accent,76,.68);c.lineWidth=.014;c.stroke(edge)
+  c.fillStyle=gradient;c.fill(muscle)
+  c.save()
+  c.clip(muscle)
+  const volume=c.createRadialGradient(head.x,head.y-.15,.04,head.x,head.y,.68)
+  volume.addColorStop(0,pigment(hue,80,.38))
+  volume.addColorStop(.68,pigment(hue,32,.16))
+  volume.addColorStop(1,pigment(hue,6,.46))
+  c.fillStyle=volume
+  c.fillRect(head.x-1.3,head.y-1.4,2.4,2.8)
+  const dark=pigment(hue,8,.35), light=pigment(accent,78,.75)
+  for(let i=0;i<410;i++) {
+    const s=.01+random()**1.7*.88
+    const p=skinPoint(mesh,s,random()*1.94-.97)
+    const size=(.01+random()**6*.083)*(1-s)
+    spot(p,size,i%3 ? dark : light)
+  }
+  for(const side of [-1,1]) {
+    c.beginPath()
+    for(let i=0;i<60;i++) {
+      const p=skinPoint(mesh,.23+i*.012,.26*side)
+      c.lineTo(p.x,p.y)
+    }
+    c.lineWidth=.017;c.strokeStyle='#e3ffe890';c.stroke()
+    const eye=skinPoint(mesh,.082,.65*side)
+    spot(eye,.137,'#05141cb0')
+    spot(eye,.105,pigment(accent,78))
+    spot(eye,.082,'#06121c')
+    spot({x:eye.x-.032,y:eye.y-.027},.024,'#fff')
+  }
+  c.restore()
+}
+
+function drawDark(ctx, mesh, contour, scale) {
   const axis = skinPoint(mesh, 0.16)
   const facing = Math.atan2(axis.y - mesh[1], axis.x - mesh[0])
   mottling ??= pigmentLayer()
@@ -210,7 +260,16 @@ export function drawTadpole(ctx, mesh, scale, showMesh) {
   ctx.strokeStyle = '#a5b5bc6b'
   ctx.lineWidth = Math.max(0.009, 1.5 / scale)
   ctx.stroke(contour)
+  ctx.restore()
+}
+
+export function drawTadpole(ctx, mesh, scale, showMesh, look) {
+  const contour = outline(mesh)
+  ctx.save()
+  if (look) drawPigmented(ctx, mesh, contour, look)
+  else drawDark(ctx, mesh, contour, scale)
   if (showMesh) {
+    ctx.clip(contour)
     ctx.beginPath()
     for (const [a, b, c] of triangles) {
       ctx.moveTo(mesh[2 * a], mesh[2 * a + 1])

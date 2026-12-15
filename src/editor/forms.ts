@@ -1,3 +1,4 @@
+import { displayName } from "../i18n.js";
 import { escape } from "./api";
 export const field = (
   key: string,
@@ -14,7 +15,7 @@ export const input = (
   value: unknown,
   full = false,
 ) =>
-  `<label class="${full ? "full" : ""}">${label}<input name="${key}" value="${escape(value)}" required></label>`;
+  `<label class="${full ? "full" : ""}">${label}<input name="${key}" data-original="${escape(value)}" value="${escape(displayName(value))}" required></label>`;
 export const select = (
   key: string,
   label: string,
@@ -30,13 +31,17 @@ export const select = (
         `<option value="${escape(k)}" ${k === value ? "selected" : ""}>${escape(v)}</option>`,
     )
     .join("")}</select></label>`;
+function fieldValue(form: HTMLFormElement, k: string, value: FormDataEntryValue) {
+  const field = form.querySelector<HTMLInputElement>(`[name="${k}"]`);
+  if (field?.type === "number") return Number(value);
+  if (field?.dataset.original !== undefined && value === field.defaultValue) return field.dataset.original;
+  return value;
+}
 export function values(form: HTMLFormElement): Record<string, any> {
   return Object.fromEntries(
     [...new FormData(form)].map(([k, v]) => [
       k,
-      form.querySelector<HTMLInputElement>(`[name="${k}"]`)?.type === "number"
-        ? Number(v)
-        : v,
+      fieldValue(form, k, v),
     ]),
   );
 }

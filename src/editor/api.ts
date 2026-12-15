@@ -1,3 +1,4 @@
+import { errorText } from '../i18n.js'
 import { command, join, observe, persist } from '../client.js'
 import { addGanglion, connectGanglia, arrange } from '../neural/topology.js'
 import type { Topology } from './types'
@@ -63,7 +64,7 @@ export function download(name: string, content: string, type = 'application/json
 }
 export function toast(message: string) {
   const el = document.getElementById('toast')!
-  el.textContent = message
+  el.textContent = errorText(message)
   el.classList.add('show')
   clearTimeout(Number(el.dataset.timer))
   el.dataset.timer = String(setTimeout(() => el.classList.remove('show'), 4200))

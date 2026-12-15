@@ -7,7 +7,7 @@ export const clamp = (x, min, max) => Math.max(min, Math.min(max, x))
 
 // Face-centred velocities on a staggered grid. Distances are in centimetres.
 export class Fluid {
-  constructor(width, height, habitat) {
+  constructor(width, height, habitat, random) {
     this.width = width; this.height = height
     Object.assign(this, gridSize(width, height))
     this.dx = width / this.nx; this.dy = height / this.ny
@@ -17,7 +17,7 @@ export class Fluid {
     this.openU = new Uint8Array(count); this.openV = new Uint8Array(count)
     this.swimmer = new Tadpole(width,height)
     this.scents = new Scents(this.nx, this.ny)
-    this.habitat = new Habitat(this.swimmer, this.scents, habitat)
+    this.habitat = new Habitat(this.swimmer, this.scents, habitat, random)
     this.elapsed = 0
     this.boundaries()
   }

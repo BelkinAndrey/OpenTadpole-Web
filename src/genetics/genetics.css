@@ -1,0 +1,182 @@
+.genetics {
+  height:100dvh; display:flex; flex-direction:column; color:#dce7ee; font-size:12px;
+  --edge:#2b3843; --mute:#96a8b8; --shade:#111921;
+}
+.genetics .top-inner, .gen-work { width:min(95%,1780px); margin:auto }
+.genetics .top-inner { gap:10px }
+.genetics .identity { margin-right:12px }
+.genetics button,.gen-open {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:32px;
+  padding:6px 10px; font-size:12px; font-weight:520; color:#c9d6df; background:#1b2630;
+  border:1px solid #33424e; border-radius:6px; white-space:nowrap; text-decoration:none
+}
+.genetics button:hover:not(:disabled) { background:#273844; border-color:#47616f }
+.genetics .primary,.genetics .gen-open { background:var(--mint); border-color:#89f4d2; color:#0e2827; font-weight:650 }
+.genetics .primary:hover:not(:disabled), .genetics .gen-open:hover { background:#99efda }
+.genetics .primary svg { fill:none; stroke-width:2 }
+.genetics button[aria-pressed=true],.genetics .gene-list button[aria-current=true] { color:#91f5d6; background:#183933; border-color:#3a7768 }
+.genetics .gen-icon { padding:5px; background:transparent; min-width:28px; min-height:28px; color:#a0b2c0; border-color:transparent }
+.genetics .top-inner .gen-icon { background:#1b242d; border-color:var(--edge); padding:8px }
+.genetics svg { flex-shrink:0 }
+.gen-saved { margin-left:auto; display:flex; align-items:center; gap:6px; font-size:11px; color:var(--mute) }
+.gen-saved svg,.gen-heading h1 svg,.gene-list svg,.gen-metrics b { color:var(--mint) }
+.gen-work { flex:1; min-height:0; display:flex; flex-direction:column; padding-bottom:18px }
+.gen-heading,.gen-row,.map-tools,.map-footer,.gen-metrics,.gen-heading h1,.variation { display:flex; align-items:center; gap:8px }
+.gen-heading { min-height:62px }
+.gen-heading h1 { font-weight:630; font-size:20px; letter-spacing:-.7px; margin:0 }
+.gen-heading .gen-metrics { margin-right:auto; margin-left:12px; font:11px var(--mono); color:var(--mute) }
+.gen-heading .gen-metrics b { font-weight:500; margin-right:-3px }
+.gen-heading .gen-metrics span { color:#5c7587 }
+.genetics .gen-heading>button:last-child { min-width:148px; color:#0b2521; background:var(--mint); border-color:#84e9d2; font-weight:630; min-height:35px }
+.genetics .gen-heading>button:last-child:hover { background:#98f5dc }
+.gen-layout {
+  flex:1; display:grid; min-height:0; gap:14px;
+  grid-template-columns:clamp(240px,20vw,306px) minmax(0,1fr) clamp(315px,26vw,380px)
+}
+.genetics .panel { background:#131b23; border-color:var(--edge) }
+.gen-library,.gene-map { display:flex; flex-direction:column; min-height:0 }
+.genetics h2,.genetics h3,.genetics summary { margin:0 auto 0 0; font-size:13px; font-weight:610; letter-spacing:-.17px }
+.genetics p { font-size:11px; line-height:1.55; margin:8px 0 0; color:var(--mute) }
+.genetics .gen-row { gap:4px }
+.genetics .gen-section { padding:13px 15px; border-bottom:1px solid var(--edge) }
+.genetics .gen-section:last-child { border-bottom:0 }
+.genetics label { display:grid; gap:6px; color:#adbdcc; font-size:11px; line-height:1.35; min-width:0 }
+.genetics input:not([type=range]),.genetics select {
+  border-radius:6px; border:1px solid #31404c; background:#0d151e; color:#e4edf3;
+  font-size:12px; padding:7px; width:100%; min-width:0; height:33px; text-overflow:ellipsis
+}
+.genetics input[type=number] { font-family:var(--mono) }
+.genetics input[type=range] { width:100%; min-width:0; height:14px; cursor:pointer; padding:0; margin:0; accent-color:var(--mint) }
+.genetics input:disabled { opacity:.65; cursor:default }
+.genetics .gen-select, .genetics .gene-name { margin-top:9px }
+.genetics .editing { margin-top:7px; justify-content:space-between }
+.genetics .editing button { padding:0; font-size:11px; background:none; border:none; color:var(--mint); min-height:22px }
+.genetics .gene-tools { border:none; padding-bottom:8px }
+.gene-tools .gen-row+.gen-row { margin-top:12px; gap:7px }
+.gene-tools button,.variation button { flex:1; padding-inline:5px; font-size:11px }
+.gene-list,.gen-inspector,.cross-preview { min-height:0; overflow:auto; scrollbar-width:thin; scrollbar-color:#374958 transparent }
+.gene-list { flex:1; padding:0 8px 9px }
+.gene-list button { background:transparent; width:100%; gap:9px; border-color:transparent; padding:9px 8px; text-align:left; margin-bottom:2px }
+.gene-list button span { flex:1; min-width:0; text-overflow:ellipsis; overflow:hidden; font-weight:570 }
+.gene-list button small,.axon-row small { font:10px var(--mono); color:var(--mute); display:block }
+.gene-list button span small { margin-top:4px }
+.gene-list p { padding:0 8px }
+.genetics .purple { color:#c6a9ff }
+.genetics .blue { color:#96ccff }
+.genetics .variation { border-top:1px solid var(--edge); gap:6px; padding:12px }
+.map-tools { min-height:53px; padding:9px 12px; border-bottom:1px solid var(--edge) }
+.map-tools .segment,.map-zoom {
+  display:flex; padding:2px; background:#0e151d; border-radius:7px; border:1px solid var(--edge)
+}
+.map-tools .segment button,.map-zoom button { border-color:transparent; background:transparent; min-height:28px; padding:4px 10px; font-size:11px }
+.map-tools select { width:auto; margin-left:auto; color:#d1dce7; font-size:11px }
+.map-tools>button { padding:6px }
+.body-stage { flex:1; min-height:0; position:relative; background:radial-gradient(ellipse at 50% 40%,#142636 0,#0c161f 65%,#0a1119 100%); overflow:hidden }
+.body-stage canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:grab }
+.body-stage canvas:active { cursor:grabbing }
+.body-stage.placing canvas { cursor:crosshair }
+.gradient-key { position:absolute; pointer-events:none; top:15px; left:16px; display:grid; gap:7px; font-size:10px; color:#bcd0dc }
+.gradient-key div { display:grid; grid-template-columns:33px 52px 30px; gap:5px; align-items:center }
+.gradient-key i { display:block; height:5px; border-radius:4px; background:linear-gradient(90deg,#32edca,#2878cb,#fe69ad) }
+.gradient-key .lateral { background:linear-gradient(90deg,#a476ff,#354b78,#ff9972) }
+.map-zoom { position:absolute; right:14px; bottom:14px; background:#101a24e8 }
+.map-zoom button { padding:5px 8px }
+.genetics .place-message { position:absolute; bottom:56px; left:50%; transform:translateX(-50%); background:#25312e; color:#ffe3a2; border-color:#b99559 }
+.map-footer { justify-content:space-between; color:var(--mute); font-size:10px; min-height:34px; padding:7px 12px; border-top:1px solid var(--edge) }
+.map-footer span:first-child { font:11px var(--mono); color:#c5d6e0 }
+.genetics .gen-inspector { overflow:auto }
+.gene-coords { display:grid; gap:7px; margin-top:12px }
+.gene-coords div { display:grid; grid-template-columns:95px minmax(30px,1fr) 72px; color:#bccbd6; gap:9px; align-items:center; font-size:11px }
+.genetics .gene-coords input[type=number] { font-size:11px; padding:4px; height:27px }
+.genetics summary { cursor:pointer; line-height:22px }
+.genetics summary::marker { color:var(--mint) }
+.gen-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; align-items:end; margin:12px 0 }
+.genetics .gen-empty { padding:50px 18px; text-align:center }
+.gen-empty svg { margin-bottom:12px; color:var(--mint) }
+.genetics .gen-empty button svg { margin:0 }
+.genetics .wide-gen,.gen-open { width:100%; margin-top:12px }
+.axon { margin-top:9px; border-radius:7px; border:1px solid #2e3b46; background:#101821; overflow:hidden }
+.axon.expanded { border-color:#3f6e68; background:#142429 }
+.axon-row { display:flex; padding-right:4px; align-items:center }
+.axon-row button:first-child { background:transparent; border:none; min-width:0; flex:1; text-align:left; padding:10px }
+.axon-row button span { flex:1; overflow:hidden; text-overflow:ellipsis }
+.axon-row i { width:7px; height:7px; border-radius:50%; background:var(--mint) }
+.axon-row i.miss { background:#ffbe72 }
+.axon-row i.mod { background:#c6a9ff }
+.axon-row i.negative { background:#f78c9c }
+.axon-fields { padding:0 10px 12px }
+.axon-fields button.wide-gen { margin:0; background:#1c3c39; border-color:#305e58; color:#a1ecda }
+.genetics .gen-warn,.genetics .missing-links { color:#ffc280 }
+.genetics .missing-links { margin:10px 12px 0; width:calc(100% - 24px); background:#342b25; border-color:#725238 }
+.genetics .gen-error { position:fixed; z-index:8; left:50%; bottom:22px; transform:translateX(-50%); padding:10px; background:#43242a; border-radius:7px; color:#ffb6ad; display:flex; align-items:center; max-width:90vw }
+.genetics .gen-error button { color:#ffe4e4 }
+.genetics .gen-fields select { padding-inline:5px }
+.genetics dialog { width:min(410px,92%); border:1px solid #364857; background:#151f29; border-radius:12px; color:#e1e9f1; padding:20px; box-shadow:0 16px 70px #0006 }
+.genetics dialog::backdrop { background:#040b13b8 }
+.genetics dialog h2 { font-size:16px }
+.genetics dialog p { font-size:13px; margin-block:13px; color:#b9c9d6; overflow-wrap:anywhere }
+.genetics dialog label,.genetics dialog form { margin-top:16px; font-size:12px }
+.cross-preview { display:flex; gap:5px; flex-wrap:wrap; margin:12px 0; max-height:200px }
+.cross-preview span { padding:5px 7px; background:#123833; border-radius:5px; color:#91e6cb; overflow-wrap:anywhere }
+.cross-preview .purple { background:#312849 }
+@media(max-width:1100px){
+  .gen-layout { grid-template-columns:218px minmax(0,1fr) 290px; gap:9px }
+  .genetics .gen-section { padding:10px }
+  .genetics .gen-work,.genetics .top-inner { width:97% }
+  .map-tools { padding:6px; gap:4px }
+  .map-tools .segment button { padding-inline:7px }
+  .map-tools select { max-width:142px }
+  .genetics .variation button { padding:4px }
+  .genetics .variation { gap:4px }
+  .genetics .top-inner .page-link span { display:inline }
+}
+@media(max-width:900px){
+  .gen-layout { grid-template-columns:minmax(0,1fr) 306px; grid-template-rows:minmax(0,1fr) 190px }
+  .gene-map { grid-column:1; grid-row:1 }
+  .gen-inspector { grid-column:2; grid-row:1/3 }
+  .gen-library { grid-column:1; grid-row:2; display:grid; grid-template-columns:46% 54%; grid-template-rows:1fr auto }
+  .gen-library .gene-tools { grid-column:2;grid-row:1; align-self:start }
+  .gen-library .gene-tools h3 { display:none }
+  .gen-library .gene-tools .gen-row+.gen-row { margin:0 }
+  .gen-library .gene-list { grid-column:2;grid-row:1/3; margin-top:53px }
+  .gen-library .variation { grid-column:1;grid-row:2;flex-wrap:wrap }
+  .gen-library .gen-section:first-child { border:0 }
+  .genetics .top-inner .page-link span,.gen-saved>* { display:none }
+  .gen-saved { font-size:0 }
+}
+@media(max-width:700px){
+  #root { display:block; height:auto }
+  .genetics { min-height:100dvh; height:auto; display:block }
+  .genetics .top-inner { height:auto; padding:10px 0; gap:4px; flex-wrap:nowrap }
+  .genetics .top-inner .gen-icon { padding:6px }
+  .genetics .identity { margin-right:6px }
+  .gen-work { display:block; padding-bottom:16px }
+  .gen-heading { flex-wrap:wrap; min-height:auto; gap:8px; padding:10px 3px }
+  .gen-heading h1 { margin-right:auto; font-size:17px }
+  .gen-heading .gen-metrics { order:1; width:100%; margin:0 }
+  .gen-layout { display:flex; flex-direction:column; flex:none }
+  .gen-layout > .panel { flex-shrink:0 }
+  .genetics .gene-map { order:-1; height:clamp(340px,53dvh,530px) }
+  .genetics .gen-library { height:224px; grid-template-columns:47% 53% }
+  .genetics .gen-section { padding:8px }
+  .gen-library .gene-list { margin-top:46px; padding:0 4px }
+  .gene-list button { padding:7px 4px; gap:5px }
+  .genetics .variation button { font-size:10px; min-height:28px }
+  .genetics .gen-inspector { overflow:hidden }
+  .genetics .map-zoom { bottom:7px; right:6px; flex-direction:column }
+  .genetics .map-zoom button { padding:5px }
+  .map-footer span:last-child { display:none }
+  .genetics .gene-tools button { font-size:10px; gap:1px; padding:4px }
+  .genetics .editing { flex-wrap:wrap; gap:1px }
+  .genetics .editing button { font-size:10px }
+  .genetics .gen-row { gap:2px }
+  .gradient-key { font-size:9px; left:6px; top:8px }
+  .gradient-key div { grid-template-columns:25px 31px 25px; gap:3px }
+}
+@media(max-width:465px){
+  .genetics .identity span { display:none }
+  .genetics .gen-heading>button:last-child { min-width:0 }
+}
+@media(max-height:600px) and (min-width:701px) {
+  .genetics { min-height:605px }
+}

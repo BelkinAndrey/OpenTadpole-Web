@@ -39,7 +39,7 @@ for (let i = 0; i < sections; i++) {
 }
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]
 
-function shape(q) {
+export function shape(q) {
   const mesh = new Float64Array(2 * vertexCount)
   let x = 0,
     y = 0

@@ -112,3 +112,13 @@ export async function observe(action, data) {
   await changes
   return request(action, data)
 }
+
+// A trial uses a separate request so ordinary commands never wait behind it.
+export async function trialStream(data, signal) {
+  if (import.meta.env.VITE_STATIC === 'true' || worker) return null
+  const response = await fetch('./api/lab', { method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id, action:'trial', data}), signal })
+  if ([404,405,501,503].includes(response.status)) return null
+  if (!response.ok) throw Error((await response.json()).error || 'Ошибка испытания')
+  return response.body
+}

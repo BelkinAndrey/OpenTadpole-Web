@@ -136,3 +136,6 @@
   .editor-app .document-actions button.example-button { padding:4px }
   .document-actions { gap:1px }
 }
+@media(max-width:510px) {
+  .editor-app .top-inner .page-link span { display:none }
+}

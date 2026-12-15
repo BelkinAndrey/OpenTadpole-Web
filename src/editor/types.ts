@@ -39,6 +39,7 @@ export interface Ganglion {
 }
 export interface Topology {
   format_version: number;
+  look?: { hue: number; accent: number; pattern: number };
   example?: "forager";
   task: string;
   neurons: Neuron[];

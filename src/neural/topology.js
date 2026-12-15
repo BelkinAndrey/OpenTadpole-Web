@@ -107,6 +107,11 @@ export function upgradeTopology(net) {
 export function validateTopology(net) {
   for (const key of ['neurons','synapses','ganglia','groups'])
     check(Array.isArray(net?.[key]), 'Не найден раздел ' + key)
+  if (net.look !== undefined) {
+    const { hue, accent, pattern } = net.look ?? {}
+    check(Number.isFinite(hue) && Number.isFinite(accent) && Number.isInteger(pattern) &&
+      pattern >= 0 && pattern <= 0xffffffff && Object.keys(net.look).length === 3, 'Проверьте окрас головастика')
+  }
   check(net.neurons.length <= maxNeurons && net.synapses.length <= maxEdges, 'Превышен размер сети')
   ids([...net.neurons, ...net.ganglia, ...net.groups])
   ids(net.synapses)

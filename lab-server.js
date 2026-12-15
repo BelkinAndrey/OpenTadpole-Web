@@ -1,7 +1,32 @@
 import { Lab } from './src/neural/lab.js'
+import { Worker } from 'node:worker_threads'
 
 const sessions = new Map()
 const idle = 30 * 60 * 1000
+
+// Trials never occupy the request thread or join the live tank's session.
+// The client can also use its local worker when the server is at capacity.
+let trials = 0
+function streamTrial(res, data) {
+  if (trials >= 4) return res.writeHead(503).end()
+  const worker = new Worker(new URL('./src/population/trial.node.js', import.meta.url), {workerData:data})
+  trials++
+  res.setHeader('Content-Type','application/x-ndjson')
+  res.setHeader('X-Accel-Buffering','no')
+  const send = message => {
+    if (res.destroyed || res.writableEnded) return
+    res.write(JSON.stringify(message)+'\n')
+    if (message.done || message.error) res.end()
+  }
+  worker.on('message',send)
+  worker.on('error', e => send({error:e.message}))
+  worker.once('exit', () => {
+    trials--
+    send({error:'Испытание прервано'})
+  })
+  res.once('close', () => worker.terminate())
+  if (res.destroyed) worker.terminate()
+}
 
 // One binary response per rendered frame. The leading JSON block is padded
 // to align the following Float32Array views without copying on the client.
@@ -35,6 +60,7 @@ export async function labAPI(req, res, next) {
     }
     const { id, action, data = {} } = JSON.parse(Buffer.concat(buffers).toString())
     if (typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id)) throw new Error('Неверный сеанс')
+    if (action === 'trial') return streamTrial(res, data)
     const now = performance.now()
     for (const [key, s] of sessions) if (now - s.last > idle) sessions.delete(key)
     let lab = sessions.get(id)

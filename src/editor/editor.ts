@@ -1,7 +1,7 @@
 // Adapted from spiking-bug/packages/ui/editor.ts for the fixed tadpole anatomy.
 import { fixed, noseY, profileLength } from "../neural/anatomy.js";
 import { drawProfile } from "./profile.js";
-import { t } from "./i18n";
+import { t, displayName } from "../i18n.js";
 import { Connection, escape, handle, toast, uid } from "./api";
 import { Viewport, circle, type Point } from "./canvas";
 import { field, input, select, onForm } from "./forms";
@@ -215,17 +215,7 @@ export class EditorView {
       ["frame", "▱", t("Создать рамку")],
     ];
   }
-  setTool(tool: string) {
-    this.tool = tool;
-    this.source = undefined;
-    this.draft = undefined;
-    this.projectionSource = undefined;
-    this.projectionTarget = undefined;
-    document
-      .querySelectorAll<HTMLElement>("[data-tool]")
-      .forEach((b) => b.classList.toggle("active", b.dataset.tool === tool));
-    this.view.canvas.style.cursor =
-      tool === "pan" ? "grab" : tool === "select" ? "default" : "crosshair";
+  private updateToolHint() {
     document.getElementById("stage-hint")!.textContent = (
       {
         select: t(
@@ -239,7 +229,41 @@ export class EditorView {
         frame: t("Нарисуйте рамку вокруг функциональной группы"),
         projection: t("Выберите ганглий-источник, затем ганглий-получатель"),
       } as Record<string, string>
-    )[tool];
+    )[this.tool];
+  }
+  refreshLanguage() {
+    this.updateToolHint();
+    const scroll = this.side.scrollTop;
+    // Keep unsaved inspector values when the user switches in another tab.
+    const fields = this.side.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+      "input, select, textarea",
+    );
+    this.renderSide();
+    for (const field of fields) {
+      if (field instanceof HTMLInputElement && field.dataset.original !== undefined &&
+          field.value === field.defaultValue) continue;
+      const key = field.name ? `[name="${field.name}"]` : field.id ? "#"+field.id : "";
+      if (!key) continue;
+      const next = this.side.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(key);
+      if (next && next.value !== field.value) {
+        next.value = field.value;
+        next.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }
+    this.side.scrollTop = scroll;
+  }
+  setTool(tool: string) {
+    this.tool = tool;
+    this.source = undefined;
+    this.draft = undefined;
+    this.projectionSource = undefined;
+    this.projectionTarget = undefined;
+    document
+      .querySelectorAll<HTMLElement>("[data-tool]")
+      .forEach((b) => b.classList.toggle("active", b.dataset.tool === tool));
+    this.view.canvas.style.cursor =
+      tool === "pan" ? "grab" : tool === "select" ? "default" : "crosshair";
+    this.updateToolHint();
     if (tool === "projection") this.tab = "inspect";
     if (this.api.project) this.renderSide();
   }
@@ -309,7 +333,7 @@ export class EditorView {
     if (!this.selectedEdge && !this.selectedGanglion && !this.selectedFrame) {
       if (!this.selected.size) return;
       if ([...this.selected].every(id => fixed.has(id))) {
-        toast("Рецепторы и мотонейроны закреплены");
+        toast(t("Рецепторы и мотонейроны закреплены"));
         return;
       }
       for (const id of this.selected) if (fixed.has(id)) this.selected.delete(id);
@@ -396,13 +420,13 @@ export class EditorView {
       const render = (q = "") => {
         const ns = this.api.project.topology.neurons
           .filter((n) =>
-            (n.id + " " + n.label).toLowerCase().includes(q.toLowerCase()),
+            (n.id + " " + n.label + " " + displayName(n.label)).toLowerCase().includes(q.toLowerCase()),
           )
           .slice(0, 200);
         content.querySelector("#neuron-list")!.innerHTML = ns
           .map(
             (n) =>
-              `<button data-id="${escape(n.id)}"><span class="dot" style="background:${this.color(n)}"></span>${escape(n.label)}<small>${escape(n.id)}</small></button>`,
+              `<button data-id="${escape(n.id)}"><span class="dot" style="background:${this.color(n)}"></span>${escape(displayName(n.label))}<small>${escape(n.id)}</small></button>`,
           )
           .join("");
         content.querySelectorAll<HTMLElement>("[data-id]").forEach(
@@ -494,7 +518,7 @@ export class EditorView {
       return;
     }
     if (g) {
-      content.innerHTML = `<div class="section"><h3>${t("Ганглий")}</h3><h2>${escape(g.label)}</h2><p class="mono subtle">${escape(g.id)}</p><div class="live-values">${g.members.length} ${t("нейронов · r =")} ${g.radius.toFixed(0)}</div><p class="help">${t("Ромб справа — порт ганглия. Входящий сигнал получают все участники. На выход поступают спайки каждого нейрона.")}</p><button class="wide primary" id="connect-port">◇ Создать связь от порта</button><button class="wide" id="select-members">${t("Выделить все нейроны")}</button><button class="wide" id="rename-group">${t("Переименовать")}</button><button class="wide danger" id="delete">${t("Удалить ганглий и его нейроны")}</button></div>`;
+      content.innerHTML = `<div class="section"><h3>${t("Ганглий")}</h3><h2>${escape(displayName(g.label))}</h2><p class="mono subtle">${escape(g.id)}</p><div class="live-values">${g.members.length} ${t("нейронов · r =")} ${g.radius.toFixed(0)}</div><p class="help">${t("Ромб справа — порт ганглия. Входящий сигнал получают все участники. На выход поступают спайки каждого нейрона.")}</p><button class="wide primary" id="connect-port">◇ ${t("Создать связь от порта")}</button><button class="wide" id="select-members">${t("Выделить все нейроны")}</button><button class="wide" id="rename-group">${t("Переименовать")}</button><button class="wide danger" id="delete">${t("Удалить ганглий и его нейроны")}</button></div>`;
       this.connectionList(content, new Set([g.id]));
       content.insertAdjacentHTML(
         "beforeend",
@@ -523,8 +547,8 @@ export class EditorView {
         this.renderSide();
       };
       content.querySelector<HTMLElement>("#rename-group")!.onclick = () => {
-        const label = prompt(t("Название ганглия"), g.label);
-        if (label) {
+        const label = prompt(t("Название ганглия"), displayName(g.label));
+        if (label && label !== displayName(g.label)) {
           const net = structuredClone(this.api.project.topology);
           net.ganglia.find((x) => x.id === g.id)!.label = label;
           handle(this.commit(net));
@@ -538,11 +562,11 @@ export class EditorView {
       const bound = Object.entries(this.api.project.bindings).filter(([, id]) =>
         this.selected.has(id),
       );
-      content.innerHTML = `<form id="neuron-form"><div class="section"><div class="row spread"><h3>${this.selected.size > 1 ? t("{0} нейронов", this.selected.size) : t("Нейрон")}</h3><span class="pill">LIF</span></div><p class="mono small subtle">${escape(n.id)}</p><div id="channel-live"></div><div class="live-values" id="neuron-live">V — · E — · I —</div><div class="fields">${this.selected.size === 1 ? input("label", t("Название"), n.label, true) : ""}${field("threshold", t("Порог"), n.threshold, 0.05, -10000, 10000)}${field("leak", t("Утечка / такт"), n.leak, 0.01, 0, 1)}${field("refractory", t("Рефрактерность, такты"), n.refractory, 1, 0, 10000)}${field("bias", t("Постоянный ток"), n.bias, 0.01, -100, 100)}${field("noise_std", t("Шум · σ / такт"), n.noise_std, 0.01, 0, 100)}${field("v_min", t("Нижняя граница V"), n.v_min, 0.1, -10000, 0)}${select("reset_mode", t("После спайка"), n.reset_mode, { retain: t("Сохранить потенциал"), reset: t("Сбросить потенциал в 0") }, true)}${select("polarity", t("Полярность исходящих связей"), n.polarity, { mixed: t("Любой знак"), exc: t("Только возбуждающие"), inh: t("Только тормозящие") }, true)}</div><p class="help">${t("Утечка и входящие токи действуют постоянно. Рефрактерный период запрещает только спайк. 1 такт = 10 мс.")}</p></div><div class="section"><h3>${t("Модуляция чувствительности")}</h3><div class="fields">${field("mod_tau_exc", t("Возврат E · τ, с"), n.mod_tau_exc, 0.1, 0.01, 3600)}${field("mod_tau_inh", t("Возврат I · τ, с"), n.mod_tau_inh, 0.1, 0.01, 3600)}${field("mod_gain_exc", t("Отклик E"), n.mod_gain_exc, 0.1, 0, 100)}${field("mod_gain_inh", t("Отклик I"), n.mod_gain_inh, 0.1, 0, 100)}</div><p class="help">${t("E — возбуждение, I — торможение. Коэффициенты возвращаются к 1 экспоненциально и ограничены диапазоном 0…10.")}</p><button class="primary wide">${this.selected.size > 1 ? t("Применить ко всем выбранным") : t("Применить параметры")}</button></div></form><div class="section"><h3>${t("Связь с окружением")}</h3>${bound.length ? bound.map(([c, id]) => `<p class="help">${labels[c]} → <span class="mono">${escape(id)}</span></p>`).join("") : `<p class="help">${t("Интернейрон. Получает ток через синапсы.")}</p>`}<div class="button-row"><button id="inject">${t("Импульс +2")}</button><button id="connect">${t("Связать ↗")}</button></div><div class="button-row"><button id="copy">${t("Копировать")}</button><button class="danger" id="delete">${t("Удалить")}</button></div></div>`;
+      content.innerHTML = `<form id="neuron-form"><div class="section"><div class="row spread"><h3>${this.selected.size > 1 ? t("{0} нейронов", this.selected.size) : t("Нейрон")}</h3><span class="pill">LIF</span></div><p class="mono small subtle">${escape(n.id)}</p><div id="channel-live"></div><div class="live-values" id="neuron-live">V — · E — · I —</div><div class="fields">${this.selected.size === 1 ? input("label", t("Название"), n.label, true) : ""}${field("threshold", t("Порог"), n.threshold, 0.05, -10000, 10000)}${field("leak", t("Утечка / такт"), n.leak, 0.01, 0, 1)}${field("refractory", t("Рефрактерность, такты"), n.refractory, 1, 0, 10000)}${field("bias", t("Постоянный ток"), n.bias, 0.01, -100, 100)}${field("noise_std", t("Шум · σ / такт"), n.noise_std, 0.01, 0, 100)}${field("v_min", t("Нижняя граница V"), n.v_min, 0.1, -10000, 0)}${select("reset_mode", t("После спайка"), n.reset_mode, { retain: t("Сохранить потенциал"), reset: t("Сбросить потенциал в 0") }, true)}${select("polarity", t("Полярность исходящих связей"), n.polarity, { mixed: t("Любой знак"), exc: t("Только возбуждающие"), inh: t("Только тормозящие") }, true)}</div><p class="help">${t("Утечка и входящие токи действуют постоянно. Рефрактерный период запрещает только спайк. 1 такт = 10 мс.")}</p></div><div class="section"><h3>${t("Модуляция чувствительности")}</h3><div class="fields">${field("mod_tau_exc", t("Возврат E · τ, с"), n.mod_tau_exc, 0.1, 0.01, 3600)}${field("mod_tau_inh", t("Возврат I · τ, с"), n.mod_tau_inh, 0.1, 0.01, 3600)}${field("mod_gain_exc", t("Отклик E"), n.mod_gain_exc, 0.1, 0, 100)}${field("mod_gain_inh", t("Отклик I"), n.mod_gain_inh, 0.1, 0, 100)}</div><p class="help">${t("E — возбуждение, I — торможение. Коэффициенты возвращаются к 1 экспоненциально и ограничены диапазоном 0…10.")}</p><button class="primary wide">${this.selected.size > 1 ? t("Применить ко всем выбранным") : t("Применить параметры")}</button></div></form><div class="section"><h3>${t("Связь с окружением")}</h3>${bound.length ? bound.map(([c, id]) => `<p class="help">${displayName(labels[c])} → <span class="mono">${escape(id)}</span></p>`).join("") : `<p class="help">${t("Интернейрон. Получает ток через синапсы.")}</p>`}<div class="button-row"><button id="inject">${t("Импульс +2")}</button><button id="connect">${t("Связать ↗")}</button></div><div class="button-row"><button id="copy">${t("Копировать")}</button><button class="danger" id="delete">${t("Удалить")}</button></div></div>`;
       if (bound.length === this.selected.size) {
         content.querySelector<HTMLElement>("#copy")!.hidden = true;
         content.querySelector<HTMLElement>("#delete")!.hidden = true;
-        content.querySelector(".pill")!.textContent = "Закреплён · LIF";
+        content.querySelector(".pill")!.textContent = t("Закреплён · LIF");
       }
       this.connectionList(content, this.selected);
       onForm(content, "neuron-form", (v) => {
@@ -579,7 +603,7 @@ export class EditorView {
   }
   private endpointLabel(id: string) {
     const group = this.groups.get(id);
-    return group ? `◇ ${group.label || id}` : this.nodes.get(id)?.label || id;
+    return group ? `◇ ${displayName(group.label) || id}` : displayName(this.nodes.get(id)?.label) || id;
   }
   private connectionList(content: HTMLElement, endpoints: Set<string>) {
     const related = this.api.project.topology.synapses.filter(
@@ -638,7 +662,7 @@ export class EditorView {
   }
   synapseForm(content: HTMLElement, s: Synapse, isNew = false) {
     if (isNew) this.draft = s;
-    content.innerHTML = `<form id="synapse-form" class="section"><h3>${isNew ? t("Новая связь") : t("Синапс")}</h3><div class="fields">${select("source", t("От нейрона / порта"), s.source, { ...Object.fromEntries([...this.nodes].map(([id, n]) => [id, `${n.label} · ${id}`])), ...Object.fromEntries([...this.groups].map(([id, g]) => [id, `◇ ${g.label} · ${id}`])) }, true)}${select("target", t("К нейрону / порту"), s.target, { ...Object.fromEntries([...this.nodes].map(([id, n]) => [id, `${n.label} · ${id}`])), ...Object.fromEntries([...this.groups].map(([id, g]) => [id, t("◇ {0} · все {1}", g.label, g.members.length)])) }, true)}${select("kind", t("Действие"), s.kind, { direct: t("Прямое воздействие"), mod_exc: t("Модуляция возбуждения · E"), mod_inh: t("Модуляция торможения · I") }, true)}${field("weight", t("Вес со знаком"), s.weight, 0.05, -10000, 10000)}${field("delay", t("Задержка, такты"), s.delay, 1, 1, 256)}</div><p class="help">${t("Для модулирующей связи + увеличивает чувствительность, − уменьшает. Мембранный потенциал напрямую не меняется.")}</p><button class="primary wide">${isNew ? t("Создать связь") : t("Сохранить связь")}</button>${!isNew ? `<button type="button" class="wide danger" id="delete-edge">${t("Удалить связь")}</button>` : ""}</form>`;
+    content.innerHTML = `<form id="synapse-form" class="section"><h3>${isNew ? t("Новая связь") : t("Синапс")}</h3><div class="fields">${select("source", t("От нейрона / порта"), s.source, { ...Object.fromEntries([...this.nodes].map(([id, n]) => [id, `${displayName(n.label)} · ${id}`])), ...Object.fromEntries([...this.groups].map(([id, g]) => [id, `◇ ${displayName(g.label)} · ${id}`])) }, true)}${select("target", t("К нейрону / порту"), s.target, { ...Object.fromEntries([...this.nodes].map(([id, n]) => [id, `${displayName(n.label)} · ${id}`])), ...Object.fromEntries([...this.groups].map(([id, g]) => [id, t("◇ {0} · все {1}", displayName(g.label), g.members.length)])) }, true)}${select("kind", t("Действие"), s.kind, { direct: t("Прямое воздействие"), mod_exc: t("Модуляция возбуждения · E"), mod_inh: t("Модуляция торможения · I") }, true)}${field("weight", t("Вес со знаком"), s.weight, 0.05, -10000, 10000)}${field("delay", t("Задержка, такты"), s.delay, 1, 1, 256)}</div><p class="help">${t("Для модулирующей связи + увеличивает чувствительность, − уменьшает. Мембранный потенциал напрямую не меняется.")}</p><button class="primary wide">${isNew ? t("Создать связь") : t("Сохранить связь")}</button>${!isNew ? `<button type="button" class="wide danger" id="delete-edge">${t("Удалить связь")}</button>` : ""}</form>`;
     if (isNew)
       content
         .querySelector<HTMLFormElement>("#synapse-form")!
@@ -700,7 +724,7 @@ export class EditorView {
       ...Object.fromEntries(
         [...this.groups.values()].map((g) => [
           g.id,
-          t("{0} · {1} нейронов", g.label, g.members.length),
+          t("{0} · {1} нейронов", displayName(g.label), g.members.length),
         ]),
       ),
     };
@@ -922,7 +946,7 @@ export class EditorView {
         if (connector || hit) {
           const endpoint = connector ?? hit!;
           this.source = endpoint.id;
-          toast(t("Источник: {0}. Выберите получателя.", endpoint.label));
+          toast(t("Источник: {0}. Выберите получателя.", displayName(endpoint.label)));
         }
         return;
       }
@@ -1206,7 +1230,7 @@ export class EditorView {
       const signal = s.inputs[id] ?? Math.min(1, s.tension[id] * 2.5);
       const channel = document.getElementById("channel-live");
       if (channel) channel.textContent = Number.isFinite(signal) ?
-        (s.inputs[id] !== undefined ? "Сигнал " : "Сокращение ") + (signal * 100).toFixed(1) + "%" : "";
+        (s.inputs[id] !== undefined ? t("Сигнал") : t("Сокращение")) + " " + (signal * 100).toFixed(1) + "%" : "";
       live.textContent =
         i >= 0
           ? `V ${s.activity.v[i].toFixed(3)} · E ${s.activity.exc[i].toFixed(2)} · I ${s.activity.inh[i].toFixed(2)}`
@@ -1245,7 +1269,7 @@ export class EditorView {
     }
     if (hover) {
       const { x, y } = this.port(hover);
-      const label = t("Порт · {0}", hover.label);
+      const label = t("Порт · {0}", displayName(hover.label));
       c.font = `500 ${11 / zoom}px system-ui, sans-serif`;
       c.lineWidth = 4 / zoom;
       c.strokeStyle = "#10171b";
@@ -1309,7 +1333,7 @@ export class EditorView {
       c.strokeRect(f.x, f.y, f.w, f.h);
       c.fillStyle = color;
       c.font = `${11 / v.zoom}px system-ui, sans-serif`;
-      c.fillText(f.label, f.x + 10, f.y + 20 / v.zoom);
+      c.fillText(displayName(f.label), f.x + 10, f.y + 20 / v.zoom);
     }
     for (const g of net.ganglia) {
       c.beginPath();
@@ -1323,7 +1347,7 @@ export class EditorView {
       c.fillStyle = "#b9cda2";
       c.font = `${11 / v.zoom}px system-ui, sans-serif`;
       c.fillText(
-        `${g.label} / ${g.members.length}`,
+        `${displayName(g.label)} / ${g.members.length}`,
         g.x - g.radius * 0.65,
         g.y - g.radius - 12 / v.zoom,
       );
@@ -1441,10 +1465,11 @@ export class EditorView {
         c.textAlign = beside ? (dir > 0 ? 'left' : 'right') : 'center';
         c.strokeStyle = '#0c141c';
         c.lineWidth = 4 / v.zoom;
-        c.strokeText(n.label, tx, ty);
-        c.fillText(n.label, tx, ty);
+        const label = displayName(n.label);
+        c.strokeText(label, tx, ty);
+        c.fillText(label, tx, ty);
         if (anchored) {
-          const width = c.measureText(n.label).width;
+          const width = c.measureText(label).width;
           const left = tx - (beside ? (dir > 0 ? 0 : width) : width / 2);
           this.anchorLabels.push({ id: n.id, left, right: left + width, y: ty - 3.5 / v.zoom });
         }

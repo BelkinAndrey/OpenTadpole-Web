@@ -1,0 +1,112 @@
+.gen-tabs { display:flex; align-items:center; gap:3px; padding:3px; background:#0b1118; border:1px solid var(--edge); border-radius:9px }
+.gen-tabs button { font-size:14px; letter-spacing:-.3px; gap:7px; background:transparent; color:#9facbb; border-color:transparent; padding:6px 12px; font-weight:600 }
+.gen-tabs i { background:var(--mint); width:6px; height:6px; border-radius:50% }
+.pop-summary { display:flex; margin:0 auto 0 12px; gap:20px; font-size:12px; color:var(--mute) }
+.pop-summary span { display:flex; gap:6px; align-items:center }
+.pop-summary b { font:500 12px var(--mono); color:#ebf3fb }
+.pop-summary svg,.pop-gold { color:#f8cb76 }
+.genetics .gen-heading button.pop-stop:last-child { background:#44252a; border-color:#97505b; color:#ffa69e }
+.pop-layout { min-height:0; flex:1; display:grid; grid-template-columns:clamp(262px,21vw,315px) minmax(0,1fr); gap:18px }
+.pop-settings, .pop-scroll { overflow:auto; min-height:0; scrollbar-color:#3a4958 transparent; scrollbar-width:thin }
+.pop-settings fieldset { margin:0; padding:0; border:none; min-width:0 }
+.pop-settings .pop-expand { display:none }
+.pop-settings fieldset:disabled { opacity:.62 }
+.pop-settings h3,.pop-main h3 { display:flex; align-items:center; gap:8px; white-space:nowrap; font-size:14px }
+.pop-settings h3 svg { color:var(--mint) }
+.pop-inputs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:12px }
+.pop-settings .pop-inputs select { padding-inline:5px }
+.pop-settings .wide-gen { background:#1c3834; color:#8ee4cc; border-color:#355c56 }
+.pop-environment { margin-top:12px; padding:9px 10px 4px; background:#0e161f; border:1px solid #283641; border-radius:6px; font-size:11px; color:#b8cbd8 }
+.pop-environment .gen-row { justify-content:space-between; color:var(--mute) }
+.pop-settings label.pop-toggle { display:flex; align-items:center; justify-content:space-between; cursor:pointer }
+.pop-settings .pop-toggle input[type=checkbox] { appearance:none; padding:0; border:1px solid #465563; border-radius:14px; margin:0; min-width:32px; width:32px; height:18px; background:#2b3846; cursor:pointer }
+.pop-toggle input:before { content:''; display:block; margin:2px; width:12px; height:12px; border-radius:50%; background:#becad4 }
+.pop-settings .pop-toggle input[type=checkbox]:checked { background:#23715f; border-color:var(--mint) }
+.pop-toggle input:checked:before { transform:translateX(14px); background:var(--mint) }
+.pop-main { min-height:0; display:flex; flex-direction:column; min-width:0 }
+.pop-tools,.pop-info,.pop-pick,.pop-parents,.pop-parents span { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.pop-main .pop-tools h3 { margin:0 6px 0 0; font-size:16px }
+.pop-main h3 b { font:500 12px var(--mono); color:var(--mint); background:#183933; padding:2px 6px; border-radius:5px }
+.pop-tools select { width:auto; max-width:142px; height:31px; font-size:11px }
+.pop-pick { margin-left:auto; gap:6px }
+.pop-pick button { padding:5px 8px; min-height:30px; font-size:11px }
+.pop-pick button:first-child { color:#a0e3d3; background:transparent; border-color:transparent }
+.pop-info { margin:10px 0; min-height:15px; color:var(--mute); justify-content:space-between; font-size:11px }
+.pop-error { background:#42252b; color:#ffb6ad; padding:6px 12px; display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; border-radius:6px }
+.pop-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,257px),1fr)); gap:12px; padding-right:3px }
+.specimen { background:#131b24; border:1px solid #303e4d; border-radius:11px; min-width:0; overflow:hidden }
+.specimen.picked { border-color:#77e9cf; box-shadow:inset 0 0 0 1px #77e9cf }
+.specimen.testing:not(.picked) { border-color:var(--skin) }
+.specimen .specimen-face,.genetics .specimen .specimen-face[aria-pressed],.genetics .specimen .specimen-face:hover { display:block; width:100%; padding:11px 13px 10px; color:#d5e0eb; border:none; background:radial-gradient(ellipse at 50% 46%,color-mix(in srgb,var(--skin) 11%,#101922),#0e161f 90%); border-radius:10px 10px 0 0 }
+.specimen .specimen-face:hover { filter:brightness(1.13) }
+.specimen-head,.specimen-lineage,.specimen-result>div,.specimen-result small,.specimen-tools { display:flex; align-items:center; gap:7px }
+.pop-mark,.specimen-result i { display:inline-block; width:8px; height:8px; border-radius:50%; flex-shrink:0 }
+.specimen-head b { font:500 13px var(--mono) }
+.specimen-head small { margin-right:auto }
+.specimen-head svg:last-child { color:#637484 }
+.picked .specimen-head svg:last-child { color:var(--mint) }
+.specimen-face canvas { display:block; margin:0 auto; width:100%; height:clamp(100px,8.5vw,142px); object-fit:contain; filter:drop-shadow(0 5px 6px #0007) }
+.specimen-lineage,.specimen small { font-size:11px; font-weight:450; color:#99acbd }
+.specimen-lineage span { text-overflow:ellipsis; overflow:hidden; min-width:0; margin-right:auto }
+.specimen-lineage .pop-mark { margin-inline:3px }
+.specimen-lineage small { color:#bdcad7; font:10px var(--mono) }
+.specimen-result { padding:10px 13px 8px; border-top:1px solid #263441; position:relative }
+.specimen-result>div { justify-content:space-between; color:#c7d7e3; font-size:12px }
+.specimen-result b { color:var(--mint); font:500 13px var(--mono) }
+.specimen-result small { min-height:15px; margin-top:8px; gap:11px }
+.specimen-result small span { display:inline-flex; align-items:center; gap:4px }
+.specimen-result small span:last-child { margin-left:auto }
+.specimen-result i { background:#8dda95; width:6px; height:6px }
+.specimen-result progress { position:absolute; width:100%; top:-2px; left:0; height:4px; accent-color:var(--mint); appearance:none; background:#36485b; border:none }
+.specimen-result progress::-webkit-progress-bar { background:#36485b }
+.specimen-result progress::-webkit-progress-value { background:var(--mint) }
+.specimen-tools { padding:0 10px 9px; gap:3px }
+.specimen-tools button:first-child { color:#8fe8d3; background:transparent; margin-right:auto; border-color:transparent; font-size:11px; padding:5px 3px; min-height:28px }
+.specimen-tools .gen-icon:last-child:hover,.pop-pick .gen-icon:hover { color:#ffa69e }
+@media(max-width:1160px) {
+  .pop-cards { grid-template-columns:repeat(auto-fill,minmax(min(100%,224px),1fr)); gap:9px }
+  .pop-layout { gap:12px }
+  .pop-summary { gap:10px; font-size:11px; margin-left:3px }
+  .pop-settings .pop-inputs label { font-size:10px }
+}
+@media(min-width:701px) and (max-width:950px) {
+  .pop-work .gen-heading { flex-wrap:wrap; padding-block:8px }
+  .pop-work .gen-heading .pop-summary { width:100%; order:1 }
+  .pop-work .gen-heading .gen-tabs { margin-right:auto }
+  .pop-pick { margin:0 }
+  .pop-layout { grid-template-columns:239px minmax(0,1fr) }
+  .pop-tools .pop-pick button { padding-inline:4px }
+  .pop-cards { grid-template-columns:repeat(auto-fill,minmax(min(100%,211px),1fr)) }
+  .pop-scroll .specimen-result { padding-inline:8px }
+  .pop-scroll .specimen-result small { gap:6px }
+  .pop-info span:last-child { display:none }
+}
+@media (max-width:960px) {
+  .gen-work:not(.pop-work) .gen-heading { flex-wrap:wrap; padding-block:8px }
+  .genetics .gen-heading .gen-metrics { order:1; width:100%; margin-left:0 }
+  .gen-tabs { margin-right:auto }
+}
+@media(max-width:700px) {
+  .pop-layout { display:flex; flex-direction:column }
+  .pop-settings .pop-expand { display:flex; width:100%; min-height:40px; padding:8px 11px; border:none; font-size:11px }
+  .pop-expand span { margin-left:auto; color:var(--mute) }
+  .pop-expand[aria-expanded=true] svg:last-child { transform:rotate(180deg) }
+  .pop-settings fieldset:not(.expanded) { display:none }
+  .pop-work .pop-summary { order:1; width:100%; gap:9px; flex-wrap:wrap }
+  .pop-settings fieldset { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(223px,100%),1fr)) }
+  .pop-cards { padding:0 }
+  .pop-settings .gen-section { padding:12px }
+  .pop-tools select { margin-left:auto }
+  .pop-pick { width:100%; margin:0; justify-content:space-between }
+  .pop-pick button { padding:4px 5px; gap:3px }
+  .specimen-face canvas { height:126px }
+  .gen-tabs button { font-size:12px; padding:5px 7px; gap:5px }
+}
+@media(max-width:510px) {
+  .genetics .gen-heading { gap:5px }
+  .genetics .gen-heading>button:last-child { padding:6px; font-size:11px; gap:4px }
+  .gen-tabs button { padding:5px 6px; font-size:11px }
+  .gen-tabs button svg { width:15px }
+  .pop-summary b {font-size:10px}
+  .pop-info span:last-child {display:none}
+}

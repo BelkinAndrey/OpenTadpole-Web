@@ -26,11 +26,13 @@ function advanceVital(vitals, key, rate, dt) {
 
 // Keep a single set of positions for collisions, scent emission and drawing.
 export class Habitat {
-  constructor(swimmer, scents, settings) {
+  constructor(swimmer, scents, settings, random = Math.random) {
     this.swimmer = swimmer
     this.scents = scents
     this.sources = scents.sources
     this.vitals = { ...initialVitals }
+    this.random = random
+    this.meals = 0
     this.snoutTouch = false
     this.hitCooldown = 0
     this.foodProgress = 0
@@ -65,8 +67,8 @@ export class Habitat {
     const margin = 3 * sourceRadius
     // Bound the search even if the user packs a small tank with markers.
     for (let attempt = 0; attempt < 64; attempt++) {
-      const x = margin + Math.random() * (width - 2 * margin)
-      const y = margin + Math.random() * (height - 2 * margin)
+      const x = margin + this.random() * (width - 2 * margin)
+      const y = margin + this.random() * (height - 2 * margin)
       if (old && distanceSquared(old, x, y) < 4) continue
       if (this.swimmer.touchesBody(x, y, type === 'threat' ? 1.5 : margin)) continue
       if (this.sources.some(p => distanceSquared(p, x, y) < .8 ** 2)) continue
@@ -109,6 +111,7 @@ export class Habitat {
         if (this.swimmer.touchesSnout(x, y, sourceRadius)) {
           // Keep the contact until the next neural tick, even during a drag.
           this.snoutTouch = true
+          this.meals++
           this.sources.splice(i, 1)
           this.vitals.hunger = 0
           this.vitals.health = Math.min(100, this.vitals.health + mealHealing)
